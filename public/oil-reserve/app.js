@@ -184,7 +184,7 @@
     opts.plugins.tooltip.callbacks = {
       label: (c) => {
         if (c.parsed.y === null || c.parsed.y === undefined) return `${c.dataset.label}: —`;
-        if (c.dataset.label === "公表代替調達率（4〜11月）") {
+        if (c.dataset.label === "公表代替調達率") {
           const ym = monthlyRows[c.dataIndex]?.[0];
           const alt = ym ? altByYm.get(ym) : null;
           if (alt) {
@@ -223,7 +223,7 @@
           },
           {
             type: "line",
-            label: "公表代替調達率（4〜11月）",
+            label: "公表代替調達率",
             data: monthlyRows.map(([ym]) => {
               const alt = altByYm.get(ym);
               return alt ? +(alt.rate * 100).toFixed(1) : null;
