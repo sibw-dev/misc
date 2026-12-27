@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>手取り年収計算・世代別税社保シミュレーター — SIBW Misc</title>
+  <meta name="description" content="2015〜2029年の税制・社会保険料率を世代管理し、額面年収ごとの手取り額・所得税・住民税・社会保険料（会社負担込みの真の年収・真の控除率・支払終了日）を算出。全項目の計算式・基礎テーブルを可視化して検証できます。">
+  <meta name="theme-color" content="#0B192C">
+  <link rel="canonical" href="https://misc.sibw.dev/take-home/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <meta property="og:title" content="手取り年収計算・世代別税社保シミュレーター — SIBW Misc">
+  <meta property="og:description" content="2015〜2029年の税制・社会保険料率に対応。計算式・実数値トレース・基礎テーブルで妥当性を検証できる手取り年収ツール。">
+  <meta property="og:url" content="https://misc.sibw.dev/take-home/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SIBW Misc">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="手取り年収計算 — SIBW Misc">
+  <meta name="twitter:description" content="2015〜2029年の税制・社会保険料率に対応。計算式と基礎テーブルで検証できる手取り年収計算ツール。">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/lib/tax/tax-ui.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container container--wide header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SIBW Misc</span>
+        <span class="brand-sub">/take-home/</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">一覧</a>
+        <a href="/take-home/">手取り年収</a>
+        <a href="/furusato/">ふるさと納税</a>
+        <a href="/oil-reserve/">石油備蓄</a>
+        <a href="https://sibw.dev/">sibw.dev</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container--wide">
+    <section class="hero hero--compact" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">
+        <span class="eyebrow-bar" aria-hidden="true"></span>
+        <span>TAKE-HOME INCOME &amp; TAX BURDEN</span>
+      </p>
+      <h1 id="hero-title" class="hero-title">手取り年収計算</h1>
+      <p class="hero-lead">2015〜2029年の税制・社会保険料（協会けんぽ東京・一般事業前提）を世代管理し、手取り額・会社負担社保込みの「真の年収」「真の控除率」「支払終了日（Tax Freedom Day）」を試算します。すべての計算式・実数値トレース・基礎テーブルを確認できます。</p>
+      <div class="meta-strip" id="meta-strip">
+        <span>計算エンジン: <strong>/lib/tax/engine.js</strong>（ブラウザ内完結・サーバー送信なし）</span>
+      </div>
+      <div class="status-banner" id="projected-banner" hidden></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label class="field-inline" for="year-select">
+          <span>対象年</span>
+          <select id="year-select" class="select"></select>
+        </label>
+        <span id="year-status-badge" class="badge">確定</span>
+        <span id="year-summary-text" class="inline-note"></span>
+      </div>
+      <div class="toolbar-group">
+        <a id="link-to-furusato" class="btn" href="/furusato/">この条件でふるさと納税を試算 ↗</a>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="sim-heading">
+      <div class="section-header">
+        <h2 id="sim-heading" class="section-title">QUICK SIMULATOR</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sim-mode-bar">
+          <div class="btn-group" role="group" aria-label="入力方法の切替">
+            <button type="button" class="btn btn--active" data-input-mode="annual">額面年収＋賞与月数</button>
+            <button type="button" class="btn" data-input-mode="monthly">月給＋賞与額</button>
+          </div>
+          <div class="toolbar-group">
+            <label class="check-label">
+              <input type="checkbox" id="age-40-plus" checked>
+              <span>40歳以上（介護保険）</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="has-income-adj">
+              <span>所得金額調整控除</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--sim" id="quick-sim-form">
+          <div class="field">
+            <label class="field-label" for="income-input">額面年収</label>
+            <div class="input-with-unit">
+              <input id="income-input" class="num-input" type="text" inputmode="numeric" data-comma="int" value="7,000,000">
+              <span class="input-unit">円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="bonus-months">賞与（ヶ月分/年）</label>
+            <div class="input-with-unit">
+              <input id="bonus-months" class="num-input" type="number" min="0" max="12" step="0.5" value="4">
+              <span class="input-unit">ヶ月分</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="bonus-count">賞与回数</label>
+            <select id="bonus-count" class="select">
+              <option value="4">年4回（四半期毎）</option>
+              <option value="3">年3回（夏・冬・決算）</option>
+              <option value="2" selected>年2回（夏・冬）</option>
+              <option value="1">年1回</option>
+              <option value="0">なし（月給のみ）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="monthly-salary-input">月給（額面）</label>
+            <div class="input-with-unit">
+              <input id="monthly-salary-input" class="num-input" type="text" inputmode="numeric" data-comma="int" value="437,500" disabled>
+              <span class="input-unit">円/月</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="bonus-amount-input">賞与額（1回あたり額面）</label>
+            <div class="input-with-unit">
+              <input id="bonus-amount-input" class="num-input" type="text" inputmode="numeric" data-comma="int" value="875,000" disabled>
+              <span class="input-unit">円/回</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice notice-compact">
+          <strong>所得金額調整控除（子ども・特別障害者等を有する場合）の該当条件</strong>
+          <ul>
+            <li><strong>対象年・収入要件</strong>: 2020年（令和2年）以降で、かつ年間の<strong>給与収入が 850万円超</strong>の場合のみ適用されます。</li>
+            <li><strong>人的要件</strong>（次のいずれか1つを満たすこと）: ①本人が特別障害者、②23歳未満の扶養親族がいる、③特別障害者である同一生計配偶者または扶養親族がいる。</li>
+            <li><strong>控除額</strong>: <code>(min(給与収入, 1,000万円) − 850万円) × 10%</code>（上限 15万円）。共働き世帯で双方とも年収850万円超・23歳未満の子がいる場合は夫婦それぞれ適用できます。</li>
+          </ul>
+        </div>
+        <p class="panel-note">※ 下の一覧表の任意の行をクリックしても、その年収で KPI・計算式トレース・基礎テーブルのハイライトが更新されます。</p>
+      </div>
+
+      <div class="kpi-grid spacer-top" id="kpi-grid"></div>
+    </section>
+
+    <section id="trace-section" class="section" aria-labelledby="trace-heading">
+      <div class="section-header">
+        <h2 id="trace-heading" class="section-title">CALCULATION TRACE</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <details id="trace-accordion" class="trace-group">
+        <summary class="trace-group-summary">
+          <span>計算ロジック・検算トレース（対象: <span id="trace-target-label">7,000,000円</span>）</span>
+          <span class="trace-count">クリックで開閉</span>
+        </summary>
+        <div class="trace-outer-body">
+          <div class="trace-outer-actions">
+            <div class="btn-group">
+              <button type="button" class="btn" id="btn-trace-expand">すべて展開</button>
+              <button type="button" class="btn" id="btn-trace-collapse">すべて閉じる</button>
+            </div>
+          </div>
+          <div id="trace-container"></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="list-section" class="section" aria-labelledby="list-heading">
+      <div class="section-header">
+        <h2 id="list-heading" class="section-title">INCOME TABLE</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">年収別 手取り・税・社会保険料一覧</h3>
+          <div class="table-controls">
+            <div class="btn-group" role="group" aria-label="金額単位の切替">
+              <button type="button" class="btn" data-step="100000">10万単位</button>
+              <button type="button" class="btn btn--active" data-step="1000000">100万単位</button>
+              <button type="button" class="btn" data-step="10000000">1,000万単位</button>
+            </div>
+            <div class="range-inputs">
+              <label class="sr-only" for="table-min-man">表示開始年収（万円）</label>
+              <input id="table-min-man" class="num-input range-input" type="text" inputmode="numeric" data-comma="int" value="100">
+              <span>万円 〜</span>
+              <label class="sr-only" for="table-max-man">表示終了年収（万円）</label>
+              <input id="table-max-man" class="num-input range-input" type="text" inputmode="numeric" data-comma="int" value="2,000">
+              <span>万円</span>
+            </div>
+            <div class="btn-group" role="group" aria-label="表示列の切替">
+              <button type="button" class="btn btn--active" data-colmode="summary">要約</button>
+              <button type="button" class="btn" data-colmode="detail">詳細</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap table-scroll">
+          <table id="income-table">
+            <thead id="income-thead"></thead>
+            <tbody id="income-tbody"></tbody>
+          </table>
+        </div>
+        <p class="panel-note" id="table-range-note" hidden></p>
+        <p class="panel-note">※ 各行をクリックすると、下の「計算ロジックの可視化」がその年収に切り替わります。「増加額」列は選択中の単位（10万 / 100万 / 1,000万）だけ年収が上がった際の手取り増加額です。</p>
+      </div>
+    </section>
+
+    <section id="reference-section" class="section" aria-labelledby="ref-heading">
+      <div class="section-header">
+        <h2 id="ref-heading" class="section-title">REFERENCE TABLES</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+      <div id="reference-container"></div>
+    </section>
+
+    <section id="charts-section" class="section" aria-labelledby="charts-heading">
+      <div class="section-header">
+        <h2 id="charts-heading" class="section-title">VISUALIZATION</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">年収別の内訳と真の控除率（<span id="chart-income-year">2026</span>年）</h3>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-breakdown" aria-label="年収別の手取り・税・社会保険料内訳と真の控除率グラフ" role="img"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">同一年収（<span id="chart-trend-income">700万円</span>）における世代別推移（2015〜2029年）</h3>
+        </div>
+        <div class="chart-box chart-box--sm">
+          <canvas id="chart-year-trend" aria-label="2015年から2029年までの手取り額と真の控除率推移グラフ" role="img"></canvas>
+        </div>
+        <p class="panel-note">※ 2027〜2029年は厚生年金月額上限の段階引き上げ予定等を反映した推計値です。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">社会保険料率の推移（2015〜2029年・労使合計）</h3>
+        </div>
+        <div class="chart-box chart-box--sm">
+          <canvas id="chart-si-rates" aria-label="2015年から2029年までの社会保険料率推移グラフ" role="img"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="history-section" class="section" aria-labelledby="history-heading">
+      <div class="section-header">
+        <h2 id="history-heading" class="section-title">RATE HISTORY &amp; NOTES</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">世代別 社会保険料率・上限額・税制改正サマリー（2015〜2029年）</h3>
+        <div class="table-wrap spacer-top">
+          <table id="rate-history-table">
+            <thead>
+              <tr>
+                <th class="col-left">西暦（和暦）</th>
+                <th class="col-center">区分</th>
+                <th class="col-right">厚年上限(月)</th>
+                <th class="col-right">厚生年金</th>
+                <th class="col-right">健康保険</th>
+                <th class="col-right">介護保険</th>
+                <th class="col-right">雇用(本/会)</th>
+                <th class="col-right">拠出金</th>
+                <th class="col-right">支援金</th>
+                <th class="col-right">合計料率</th>
+                <th class="col-left">主な改正・備考</th>
+              </tr>
+            </thead>
+            <tbody id="rate-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="notice spacer-top">
+        <strong>注意事項・計算の前提・制約</strong>
+        <ul>
+          <li>本ページは一般的な給与所得者（独身・扶養なし・東京23区・協会けんぽ東京支部・一般事業・40歳以上介護保険適用）を前提とした概算シミュレーションです。正確な税額は国税庁・自治体・税理士へご確認ください。</li>
+          <li>住民税は本来「前年所得」に基づき翌年課税されますが、本ページでは「前年と当年が同額」と仮定して計算しています。</li>
+          <li>社会保険料は標準報酬月額等級ではなく、上限キャップ付きの比例計算（月給×12＋賞与×回数）で近似しています。また子ども・子育て支援金（2026年〜）は労使折半・健康保険上限準拠として算出しています。</li>
+          <li>2027〜2029年の値は予定・推計（厚生年金標準報酬月額上限の段階引上げ予定等）を含みます。</li>
+        </ul>
+      </div>
+
+      <div class="panel spacer-top">
+        <h3 class="panel-title">更新履歴・出典</h3>
+        <div class="table-wrap spacer-top">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-left">更新日</th>
+                <th class="col-left">項目</th>
+                <th class="col-left">対象</th>
+                <th class="col-left">内容</th>
+                <th class="col-left">出典</th>
+              </tr>
+            </thead>
+            <tbody id="changelog-tbody"></tbody>
+          </table>
+        </div>
+        <p class="panel-note" id="sources-links"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container container--wide footer-inner">
+      <div class="footer-links">
+        <a class="footer-link" href="/">SIBW Misc 一覧</a>
+        <a class="footer-link" href="/furusato/">ふるさと納税 上限額計算</a>
+        <a class="footer-link" href="https://sibw.dev/">SIBW ポータル</a>
+      </div>
+      <div class="footer-meta">
+        <span>&copy; SIBW</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

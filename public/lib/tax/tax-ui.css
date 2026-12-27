@@ -1,0 +1,652 @@
+/* 共通税制・計算ツール用スタイル（既存 /styles.css のデザイントークンを継承） */
+
+[hidden] {
+  display: none !important;
+}
+
+.container--wide {
+  max-width: 1280px;
+}
+
+/* ステータス・識別バッジ */
+.badge--projected {
+  color: #FBBF24;
+  background-color: rgba(251, 191, 36, 0.12);
+  border-color: #FBBF24;
+}
+
+.badge--ok {
+  color: #34D399;
+  background-color: rgba(52, 211, 153, 0.12);
+  border-color: #34D399;
+}
+
+.badge--ng {
+  color: #F87171;
+  background-color: rgba(248, 113, 113, 0.12);
+  border-color: #F87171;
+}
+
+.badge--person-a {
+  color: #22D3EE;
+  background-color: rgba(34, 211, 238, 0.14);
+  border-color: #22D3EE;
+}
+
+.badge--person-b {
+  color: #A78BFA;
+  background-color: rgba(167, 139, 250, 0.14);
+  border-color: #A78BFA;
+}
+
+.badge--inline {
+  margin-left: 6px;
+  font-size: 0.625rem;
+  padding: 1px 6px;
+  vertical-align: middle;
+}
+
+/* コントロールバー・ツールバー */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.select,
+.num-input,
+.text-input {
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  background-color: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.text-input {
+  font-family: var(--font-sans);
+}
+
+.num-input {
+  text-align: right;
+  width: 100%;
+}
+
+.select:focus,
+.num-input:focus,
+.text-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.select:disabled,
+.num-input:disabled,
+.text-input:disabled {
+  opacity: 0.6;
+  border-style: dashed;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.check-label input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.btn--danger {
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.btn--danger:hover {
+  color: #FEE2E2;
+  border-color: #F87171;
+  background-color: rgba(248, 113, 113, 0.14);
+}
+
+.toast {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  min-height: 1.2em;
+}
+
+/* 予定年度バナー */
+.status-banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background-color: rgba(251, 191, 36, 0.08);
+  color: #FDE68A;
+  font-size: 0.8125rem;
+}
+
+/* クイック試算フォームグリッド */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.form-grid--sim {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.input-with-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input-unit {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.range-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.range-input {
+  width: 96px;
+}
+
+.computed-inline {
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-align: right;
+}
+
+.sim-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.notice-compact {
+  margin-top: 12px;
+  padding: 12px 16px;
+  font-size: 0.78rem;
+}
+
+.notice-compact ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* テーブル共通ヘルパー */
+.col-left {
+  text-align: left;
+}
+
+.col-right {
+  text-align: right;
+}
+
+.col-center {
+  text-align: center;
+}
+
+.row-highlight td {
+  background-color: rgba(34, 211, 238, 0.10);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.row-highlight--b td {
+  background-color: rgba(167, 139, 250, 0.12);
+}
+
+.row-highlight--both td {
+  background-color: rgba(34, 211, 238, 0.14);
+}
+
+.row-selected td {
+  background-color: rgba(34, 211, 238, 0.16);
+}
+
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-subtotal td {
+  background-color: rgba(255, 255, 255, 0.03);
+  font-weight: 600;
+}
+
+.row-section td {
+  background-color: var(--surface);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+}
+
+/* トレース可視化 */
+.trace-group {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface);
+  overflow: hidden;
+}
+
+.trace-group + .trace-group {
+  margin-top: 12px;
+}
+
+.trace-group-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.trace-group-summary:hover {
+  background-color: var(--surface-hover);
+}
+
+.trace-outer-body {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.trace-outer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.trace-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.trace-table {
+  white-space: normal;
+}
+
+.trace-table td,
+.trace-table th {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.trace-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  min-width: 170px;
+}
+
+.trace-formula {
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  min-width: 210px;
+}
+
+.trace-detail {
+  min-width: 220px;
+}
+
+.trace-detail code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #BAE6FD;
+  word-break: break-word;
+}
+
+.trace-result {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.trace-note {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  min-width: 140px;
+}
+
+/* 基礎テーブル群 */
+.ref-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.ref-meta-bar strong {
+  color: var(--text-primary);
+}
+
+.ref-summary {
+  color: var(--text-muted);
+}
+
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ref-card {
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.ref-title {
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ref-table {
+  white-space: normal;
+  font-size: 0.78rem;
+}
+
+.ref-table td,
+.ref-table th {
+  padding: 7px 10px;
+  white-space: normal;
+}
+
+.ref-subtable {
+  margin-top: 10px;
+}
+
+/* ふるさと納税 サマリーカード・並列シート表 */
+.summary-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.person-summary {
+  padding: 18px 20px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.person-summary--a {
+  border-top: 3px solid #22D3EE;
+}
+
+.person-summary--b {
+  border-top: 3px solid #A78BFA;
+}
+
+.person-summary--total {
+  border-top: 3px solid #34D399;
+}
+
+.person-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.person-summary-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.summary-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+
+.summary-kv:last-child {
+  border-bottom: none;
+}
+
+.summary-kv-label {
+  color: var(--text-secondary);
+}
+
+.summary-kv-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.summary-kv-val--accent {
+  font-size: 1.0625rem;
+  color: var(--accent);
+}
+
+.summary-kv-val--ok {
+  color: #34D399;
+}
+
+.summary-kv-val--ng {
+  color: #F87171;
+}
+
+.sheet-table {
+  white-space: nowrap;
+}
+
+.sheet-table td.sheet-label {
+  text-align: left;
+  font-family: var(--font-sans);
+  min-width: 210px;
+  color: var(--text-primary);
+}
+
+.sheet-table td.sheet-input {
+  min-width: 145px;
+  padding: 5px 8px;
+}
+
+.sheet-table td.sheet-guide {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: normal;
+  min-width: 180px;
+}
+
+.sheet-table td.sheet-calc {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.sheet-table td.sheet-neg {
+  color: #34D399;
+}
+
+.sheet-table td.sheet-warn {
+  color: #F87171;
+}
+
+.sheet-sub-box {
+  margin-top: 12px;
+  padding: 14px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-bottom: 10px;
+}
+
+.monthly-table .num-input {
+  min-width: 105px;
+}
+
+.history-table .text-input {
+  min-width: 130px;
+}
+
+.history-table .num-input {
+  min-width: 100px;
+}
+
+.history-table .select {
+  min-width: 84px;
+}
+
+.history-table .date-input {
+  min-width: 132px;
+}
+
+.inline-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 6px 0 0;
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.text-pos {
+  color: #34D399;
+}
+
+.text-neg {
+  color: #F87171;
+}
+
+.spacer-top {
+  margin-top: 16px;
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+/* レスポンシブ */
+@media (max-width: 1024px) {
+  .form-grid,
+  .form-grid--sim {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ref-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .form-grid,
+  .form-grid--sim {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    padding: 12px;
+  }
+
+  .sheet-table td.sheet-label {
+    min-width: 160px;
+  }
+}

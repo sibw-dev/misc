@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ふるさと納税 上限額・確定申告シミュレーター — SIBW Misc</title>
+  <meta name="description" content="共働き（本人・配偶者・世帯合計）対応のふるさと納税上限額・減税効果・確定申告シミュレーター。2015〜2029年の税制世代管理、月別給与明細、生命保険料自動換算、分離課税、外国税額控除、全計算式の可視化に対応。">
+  <meta name="theme-color" content="#0B192C">
+  <link rel="canonical" href="https://misc.sibw.dev/furusato/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <meta property="og:title" content="ふるさと納税 上限額・確定申告シミュレーター — SIBW Misc">
+  <meta property="og:description" content="2名並列・全控除項目・計算式トレース・基礎テーブル完備のふるさと納税シミュレーター。データはブラウザ内にのみ保存されます。">
+  <meta property="og:url" content="https://misc.sibw.dev/furusato/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SIBW Misc">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ふるさと納税 上限額計算 — SIBW Misc">
+  <meta name="twitter:description" content="計算式・基礎テーブルで妥当性を検証できるふるさと納税上限額シミュレーター。">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/lib/tax/tax-ui.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container container--wide header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SIBW Misc</span>
+        <span class="brand-sub">/furusato/</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">一覧</a>
+        <a href="/take-home/">手取り年収</a>
+        <a href="/furusato/">ふるさと納税</a>
+        <a href="/oil-reserve/">石油備蓄</a>
+        <a href="https://sibw.dev/">sibw.dev</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container--wide">
+    <section class="hero hero--compact" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">
+        <span class="eyebrow-bar" aria-hidden="true"></span>
+        <span>FURUSATO NOZEI &amp; TAX SIMULATOR</span>
+      </p>
+      <h1 id="hero-title" class="hero-title">ふるさと納税 上限額計算</h1>
+      <p class="hero-lead">共働き（本人・配偶者・世帯合計）の詳細試算、分離課税・住宅ローン控除・外国税額控除・還付金額計算に対応。入力内容はすべてブラウザ内（<code>localStorage</code>）にのみ保存され、サーバーには一切送信されません。</p>
+      <div class="meta-strip">
+        <span>計算エンジン: <strong>/lib/tax/engine.js</strong>（手取り年収計算と共通）</span>
+        <span>プライバシー: <strong>完全ローカル処理</strong></span>
+      </div>
+      <div class="status-banner" id="projected-banner" hidden></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label class="field-inline" for="year-select">
+          <span>対象年</span>
+          <select id="year-select" class="select"></select>
+        </label>
+        <span id="year-status-badge" class="badge">確定</span>
+        <a id="link-to-take-home" class="btn" href="/take-home/">この条件で手取り年収を見る ↗</a>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn" id="btn-copy-url">共有URLをコピー</button>
+        <button type="button" class="btn" id="btn-export-json">JSON書出</button>
+        <button type="button" class="btn" id="btn-import-json">JSON読込</button>
+        <input type="file" id="import-file-input" class="file-input-hidden" accept="application/json,.json">
+        <button type="button" class="btn" id="btn-reset-sample">初期値(各700万)</button>
+        <button type="button" class="btn btn--danger" id="btn-reset-zero">すべて0にリセット</button>
+      </div>
+    </div>
+    <p class="toast" id="status-toast" aria-live="polite"></p>
+
+    <section class="section" aria-labelledby="summary-heading">
+      <div class="section-header">
+        <h2 id="summary-heading" class="section-title">SUMMARY</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+      <div class="summary-grid-3" id="summary-cards"></div>
+    </section>
+
+    <section id="sheet-section" class="section" aria-labelledby="sheet-heading">
+      <div class="section-header">
+        <h2 id="sheet-heading" class="section-title">DETAILED INPUT &amp; CALCULATION</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">給与・社会保険料・生命保険料の入力モード</h3>
+        </div>
+        <div id="mode-controls"></div>
+      </div>
+
+      <details class="trace-group spacer-top" id="monthly-details">
+        <summary class="trace-group-summary">月別・賞与明細テーブル（1〜12月＋賞与）<span class="trace-count">月別モード時に自動集計</span></summary>
+        <div class="sheet-sub-box" id="monthly-container"></div>
+      </details>
+
+      <div class="panel spacer-top">
+        <div class="panel-header">
+          <h3 class="panel-title">ふるさと納税限度額の確認シート（本人・配偶者・合計）</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="sheet-table" id="main-sheet-table">
+            <thead>
+              <tr>
+                <th class="col-left">区分 / 項目</th>
+                <th class="col-right">本人（A）</th>
+                <th class="col-right">配偶者（B）</th>
+                <th class="col-right">世帯合計</th>
+                <th class="col-left">記入ガイド・計算補足</th>
+              </tr>
+            </thead>
+            <tbody id="main-sheet-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="trace-section" class="section" aria-labelledby="trace-heading">
+      <div class="section-header">
+        <h2 id="trace-heading" class="section-title">CALCULATION TRACE</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">計算ロジック・検算トレース</h3>
+          <div class="btn-group" role="group" aria-label="表示対象者の切替">
+            <button type="button" class="btn btn--active" data-trace-person="a">本人（A）</button>
+            <button type="button" class="btn" data-trace-person="b">配偶者（B）</button>
+            <button type="button" class="btn" data-trace-person="both">両方表示</button>
+          </div>
+        </div>
+        <div id="trace-container"></div>
+      </div>
+    </section>
+
+    <section id="reference-section" class="section" aria-labelledby="ref-heading">
+      <div class="section-header">
+        <h2 id="ref-heading" class="section-title">REFERENCE TABLES</h2>
+        <div class="section-divider" aria-hidden="true"></div>
+      </div>
+      <div id="reference-container"></div>
+      <p class="panel-note spacer-top" id="sources-links"></p>
+    </section>
+
+    <div class="notice spacer-top">
+      <strong>注意事項</strong>
+      <ul>
+        <li>本ツールの試算結果は概算目安です（東京23区・協会けんぽ東京支部・一般事業前提）。住宅ローン控除の旧特例上限（136,500円）や自治体独自の均等割・旧制度生命保険料控除などは必要に応じて直接入力モードをご利用ください。</li>
+        <li>共有URLはフラグメント（<code>#state=...</code>）に状態を格納するため、通常の HTTP リクエストではサーバーへ送信されません。ただし、第三者にURLを共有すると入力内容が見られますのでご注意ください。</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container container--wide footer-inner">
+      <div class="footer-links">
+        <a class="footer-link" href="/">SIBW Misc 一覧</a>
+        <a class="footer-link" href="/take-home/">手取り年収計算</a>
+        <a class="footer-link" href="https://sibw.dev/">SIBW ポータル</a>
+      </div>
+      <div class="footer-meta">
+        <span>&copy; SIBW</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

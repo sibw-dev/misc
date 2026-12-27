@@ -7,6 +7,9 @@
 | パス | 内容 |
 |---|---|
 | `/` | 一覧ランディングページ |
+| `/take-home/` | 手取り年収計算・世代別税社保シミュレーター（2015〜2029年、計算式・基礎テーブル可視化） |
+| `/furusato/` | ふるさと納税 上限額・確定申告シミュレーター（共働き2名並列・ローカル保存・URL共有） |
+| `/lib/tax/` | 両ページ共通の税制・社会保険料ルール（`rules.js`）と純粋計算エンジン（`engine.js`）・可視化UI（`trace-ui.js`） |
 | `/oil-reserve/` | 石油備蓄の現況ダッシュボード（資源エネルギー庁 `oil_daily.pdf` より自動生成） |
 | `/oil-reserve/data.json` | フロントエンド描画用 JSON |
 | `/oil-reserve/daily.csv` | スプレッドシート `IMPORTDATA` 連携用 CSV |
@@ -27,6 +30,12 @@ python scripts/fetch_oil_reserve.py
 
 ```bash
 python scripts/fetch_oil_reserve.py --pdf path/to/oil_daily.pdf
+```
+
+共通税制・社会保険料計算エンジンの単体テスト（Node.js 標準テストランナー・外部依存なし）:
+
+```bash
+node --test tests/tax-engine.test.mjs
 ```
 
 ## ライセンス
