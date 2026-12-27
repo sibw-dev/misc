@@ -95,7 +95,8 @@
           <div class="chart-box chart-box--sm">
             <canvas id="procurement-chart" aria-label="代替調達率の推移グラフ（月次調達率・累積調達率・公表代替調達率）" role="img"></canvas>
           </div>
-          <p class="panel-note">※ <strong>月次調達率</strong> = 各月末（最新月は最新時点）の前月末比での枯渇予定日延長日数 ÷ 経過日数。<strong>累積調達率</strong> = 基準日（2026/03/14・合計 242 日）からの延長日数 ÷ 経過日数。<strong>公表代替調達率</strong> = 2026年 4月 25.0%（日量 59 万バレル）・5月 60.0%（140 万バレル）・6月 70.0%（165 万バレル）。100% 以上は消費量を上回る調達を示します。</p>
+          <p class="panel-note">※ <strong>月次調達率</strong> = 各月末（最新月は最新時点）の前月末比での枯渇予定日延長日数 ÷ 経過日数。<strong>累積調達率</strong> = 基準日（2026/03/14・合計 242 日）からの延長日数 ÷ 経過日数。<strong>公表代替調達率</strong> = 2026年 4月 25%・5月 62%・6月 82%・7月 約100%・8月 約100%・9月 約80%（航路変更による到着遅延）・10月 約100%（見通し）・11月 約100%（見通し）。100% 以上は消費量を上回る調達を示します。</p>
+          <p class="panel-note" id="alt-sources"></p>
         </div>
       </section>
 
@@ -122,6 +123,7 @@
                   <th>放出金額</th>
                   <th>1億円あたり</th>
                   <th>1kl単価</th>
+                  <th>出典</th>
                 </tr>
               </thead>
               <tbody id="releases-tbody"></tbody>
@@ -176,6 +178,8 @@
           <strong>出典・注意事項</strong>
           <ul>
             <li>一次データ: <a href="https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl001/pdf-oil-res/oil_daily.pdf" target="_blank" rel="noopener noreferrer">経済産業省 資源エネルギー庁「石油備蓄の状況（推計値の速報）」<span class="sr-only">（新しいタブで開く）</span></a>（PDF を毎日自動取得・解析して更新）</li>
+            <li>代替調達率の出典: <a href="https://www.hkd.meti.go.jp/hokno/20261204/data01.pdf" target="_blank" rel="noopener noreferrer">経済産業省「我が国の原油調達の動向」（2026年10月30日時点・12月4日公表 PDF）<span class="sr-only">（新しいタブで開く）</span></a> / <a href="https://www.enecho.meti.go.jp/about/whitepaper/2026/pdf/1_2.pdf" target="_blank" rel="noopener noreferrer">資源エネルギー庁「エネルギー白書2026」<span class="sr-only">（新しいタブで開く）</span></a> / <a href="https://www.meti.go.jp/shingikai/enecho/shigen_nenryo/pdf/048_05_00.pdf" target="_blank" rel="noopener noreferrer">資源・燃料分科会 第48回 資料5<span class="sr-only">（新しいタブで開く）</span></a></li>
+            <li>国家備蓄放出の出典: 第1弾 <a href="https://www.meti.go.jp/press/2025/03/20260316005/20260316005.html" target="_blank" rel="noopener noreferrer">3/16 発表<span class="sr-only">（新しいタブで開く）</span></a>・<a href="https://www.meti.go.jp/press/2025/03/20260324004/20260324004.html" target="_blank" rel="noopener noreferrer">3/24 放出<span class="sr-only">（新しいタブで開く）</span></a> ／ 第2弾 <a href="https://www.meti.go.jp/press/2026/04/20260415002/20260415002.html" target="_blank" rel="noopener noreferrer">4/15 発表<span class="sr-only">（新しいタブで開く）</span></a>・<a href="https://www.meti.go.jp/press/2026/04/20260424009/20260424009.html" target="_blank" rel="noopener noreferrer">4/24 放出<span class="sr-only">（新しいタブで開く）</span></a></li>
             <li>本データの数値は備蓄法ベースでの実績推計値（速報）であり、確報時の値と一定の差異が生じる場合があります。</li>
             <li>枯渇予測日は「時点日 + 当該備蓄日数」による単純推計であり、新規調達・消費変動を考慮しない参考値です。</li>
             <li>Google スプレッドシート連携用 CSV: <code>=IMPORTDATA("https://misc.sibw.dev/oil-reserve/daily.csv")</code></li>

@@ -184,11 +184,11 @@
     opts.plugins.tooltip.callbacks = {
       label: (c) => {
         if (c.parsed.y === null || c.parsed.y === undefined) return `${c.dataset.label}: —`;
-        if (c.dataset.label === "公表代替調達率（4〜6月）") {
+        if (c.dataset.label === "公表代替調達率（4〜11月）") {
           const ym = monthlyRows[c.dataIndex]?.[0];
           const alt = ym ? altByYm.get(ym) : null;
           if (alt) {
-            return `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%（日量 ${alt.daily_volume_10k_bbl} 万バレル）`;
+            return `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%（${alt.status}・日量約 ${alt.daily_volume_10k_bbl} 万バレル）`;
           }
         }
         return `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`;
@@ -223,7 +223,7 @@
           },
           {
             type: "line",
-            label: "公表代替調達率（4〜6月）",
+            label: "公表代替調達率（4〜11月）",
             data: monthlyRows.map(([ym]) => {
               const alt = altByYm.get(ym);
               return alt ? +(alt.rate * 100).toFixed(1) : null;
@@ -250,29 +250,41 @@
       },
       options: opts,
     });
+
+    const altSourcesEl = document.getElementById("alt-sources");
+    if (altSourcesEl && Array.isArray(data.alt_procurement_sources) && data.alt_procurement_sources.length) {
+      const links = data.alt_procurement_sources
+        .map((s) => `<a class="cell-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`)
+        .join(" ／ ");
+      altSourcesEl.innerHTML = `公表代替調達率の出典: ${links}`;
+    }
   }
 
   function renderSupplementaryTables(data) {
     const relBody = document.getElementById("releases-tbody");
     relBody.innerHTML = data.releases
       .map((r) => {
-        const roundCell = r.url
-          ? `<a class="cell-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.round)} ↗</a>`
-          : escapeHtml(r.round);
-        const annCell = r.announced_url
-          ? `<a class="cell-link" href="${escapeHtml(r.announced_url)}" target="_blank" rel="noopener noreferrer">${fmtDate(r.announced_date)}</a>`
-          : fmtDate(r.announced_date);
+        const annShort = r.announced_date ? r.announced_date.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/") : "";
+        const relShort = r.date ? r.date.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/") : "";
+        const srcLinks = [];
+        if (r.announced_url) {
+          srcLinks.push(`<a class="cell-link" href="${escapeHtml(r.announced_url)}" target="_blank" rel="noopener noreferrer">発表(${annShort}) ↗</a>`);
+        }
+        if (r.url) {
+          srcLinks.push(`<a class="cell-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">放出(${relShort}) ↗</a>`);
+        }
         return `
           <tr>
-            <td>${roundCell}</td>
+            <td>${escapeHtml(r.round)}</td>
             <td>${fmtDate(r.date)}</td>
-            <td>${annCell}</td>
+            <td>${fmtDate(r.announced_date)}</td>
             <td>${fmtInt(r.volume_kl)} kl</td>
             <td>${escapeHtml(r.duration_label)}</td>
             <td>${fmtInt(r.daily_consumption_kl)} kl</td>
             <td>${fmtInt(r.amount_oku_yen)} 億円</td>
             <td>${fmtInt(r.kl_per_oku_yen)} kl</td>
             <td>${fmtInt(r.yen_per_kl)} 円</td>
+            <td>${srcLinks.join(" / ") || "—"}</td>
           </tr>`;
       })
       .join("");

@@ -269,6 +269,7 @@ def main() -> None:
         "base_total": meta["base_total"],
         "benchmarks": meta["benchmarks"],
         "releases": meta["releases"],
+        "alt_procurement_sources": meta.get("alt_procurement_sources", []),
         "alt_procurement": meta["alt_procurement"],
         "latest": latest,
         "daily": enriched,

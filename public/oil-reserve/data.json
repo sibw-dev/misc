@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T12:55:29+09:00",
+  "updated_at": "2026-12-27T13:20:28+09:00",
   "source_name": "資源エネルギー庁「石油備蓄の状況（推計値の速報）」",
   "source_url": "https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl001/pdf-oil-res/oil_daily.pdf",
   "iea_ratio": 1.180952380952381,
@@ -80,24 +80,68 @@
       "announced_url": "https://www.meti.go.jp/press/2026/04/20260415002/20260415002.html"
     }
   ],
+  "alt_procurement_sources": [
+    {
+      "label": "経済産業省「我が国の原油調達の動向」（2026年10月30日時点・12月4日公表 PDF）",
+      "url": "https://www.hkd.meti.go.jp/hokno/20261204/data01.pdf"
+    },
+    {
+      "label": "資源エネルギー庁「エネルギー白書2026」",
+      "url": "https://www.enecho.meti.go.jp/about/whitepaper/2026/pdf/1_2.pdf"
+    },
+    {
+      "label": "経済産業省 資源・燃料分科会 第48回 資料5",
+      "url": "https://www.meti.go.jp/shingikai/enecho/shigen_nenryo/pdf/048_05_00.pdf"
+    }
+  ],
   "alt_procurement": [
     {
       "month": "4月",
       "rate": 0.25,
       "daily_volume_10k_bbl": 59,
-      "implied_total_10k_bbl": 236.0
+      "status": "実績"
     },
     {
       "month": "5月",
-      "rate": 0.6,
-      "daily_volume_10k_bbl": 140,
-      "implied_total_10k_bbl": 233.3
+      "rate": 0.62,
+      "daily_volume_10k_bbl": 146,
+      "status": "実績"
     },
     {
       "month": "6月",
-      "rate": 0.7,
-      "daily_volume_10k_bbl": 165,
-      "implied_total_10k_bbl": 235.7
+      "rate": 0.82,
+      "daily_volume_10k_bbl": 194,
+      "status": "実績"
+    },
+    {
+      "month": "7月",
+      "rate": 1.0,
+      "daily_volume_10k_bbl": 240,
+      "status": "実績"
+    },
+    {
+      "month": "8月",
+      "rate": 1.0,
+      "daily_volume_10k_bbl": 240,
+      "status": "実績"
+    },
+    {
+      "month": "9月",
+      "rate": 0.8,
+      "daily_volume_10k_bbl": 180,
+      "status": "実績"
+    },
+    {
+      "month": "10月",
+      "rate": 1.0,
+      "daily_volume_10k_bbl": 240,
+      "status": "見通し"
+    },
+    {
+      "month": "11月",
+      "rate": 1.0,
+      "daily_volume_10k_bbl": 240,
+      "status": "見通し"
     }
   ],
   "latest": {
