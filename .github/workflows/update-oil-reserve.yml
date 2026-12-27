@@ -1,0 +1,41 @@
+name: Update Oil Reserve Data
+
+on:
+  schedule:
+    # Daily at 17:00 JST (08:00 UTC)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pypdf
+
+      - name: Fetch and parse oil_daily.pdf
+        run: python scripts/fetch_oil_reserve.py
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet data/oil_daily.json public/oil-reserve/data.json public/oil-reserve/daily.csv; then
+            echo "No data changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LATEST_DATE=$(python -c "import json; d=json.load(open('data/oil_daily.json')); print(d[-1]['date'])")
+          git add data/oil_daily.json public/oil-reserve/data.json public/oil-reserve/daily.csv
+          git commit -m "Update oil reserve data through ${LATEST_DATE}"
+          git push

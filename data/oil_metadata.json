@@ -1,0 +1,106 @@
+{
+  "source_name": "資源エネルギー庁「石油備蓄の状況（推計値の速報）」",
+  "source_url": "https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl001/pdf-oil-res/oil_daily.pdf",
+  "iea_ratio": 1.180952380952381,
+  "base_date": "2026-03-14",
+  "base_total": 242,
+  "obligation_schedule": [
+    { "from": "2025-01-01", "days": 70 },
+    { "from": "2026-03-16", "days": 55 }
+  ],
+  "benchmarks": [
+    {
+      "date": "2025-12-31",
+      "published_date": "2026-02-16",
+      "national": 146,
+      "private": 101,
+      "joint": 7,
+      "total": 254,
+      "iea_total": 214,
+      "iea_national": 123,
+      "iea_private": 85,
+      "iea_joint": 6,
+      "ratio_total": 1.1869
+    },
+    {
+      "date": "2026-01-31",
+      "published_date": "2026-03-17",
+      "national": 146,
+      "private": 96,
+      "joint": 6,
+      "total": 248,
+      "iea_total": 210,
+      "iea_national": 123,
+      "iea_private": 82,
+      "iea_joint": 5,
+      "ratio_total": 1.181
+    },
+    {
+      "date": "2026-03-31",
+      "published_date": "2026-04-03",
+      "national": 146,
+      "private": 81,
+      "joint": 6,
+      "total": 233,
+      "iea_total": 197,
+      "iea_national": 122,
+      "iea_private": 70,
+      "iea_joint": 5,
+      "ratio_total": 1.181,
+      "vol_national_10k_kl": 4102,
+      "vol_private_10k_kl": 2295,
+      "vol_joint_10k_kl": 175,
+      "vol_total_10k_kl": 6572
+    }
+  ],
+  "releases": [
+    {
+      "round": "第1弾",
+      "date": "2026-03-24",
+      "announced_date": "2026-03-16",
+      "volume_kl": 8500000,
+      "duration_label": "1ヶ月分",
+      "daily_consumption_kl": 283333,
+      "amount_oku_yen": 5400,
+      "kl_per_oku_yen": 1574,
+      "yen_per_kl": 63529,
+      "note": "国家備蓄原油の放出・民間備蓄義務量の引き下げ（70日→55日）",
+      "url": "https://www.meti.go.jp/press/2025/03/20260324004/20260324004.html",
+      "announced_url": "https://www.meti.go.jp/press/2025/03/20260316005/20260316005.html"
+    },
+    {
+      "round": "第2弾",
+      "date": "2026-04-24",
+      "announced_date": "2026-04-15",
+      "volume_kl": 5800000,
+      "duration_label": "20日分",
+      "daily_consumption_kl": 290000,
+      "amount_oku_yen": 5400,
+      "kl_per_oku_yen": 1074,
+      "yen_per_kl": 93103,
+      "note": "第2弾の国家備蓄石油・原油の放出",
+      "url": "https://www.meti.go.jp/press/2026/04/20260424009/20260424009.html",
+      "announced_url": "https://www.meti.go.jp/press/2026/04/20260415002/20260415002.html"
+    }
+  ],
+  "alt_procurement": [
+    {
+      "month": "4月",
+      "rate": 0.25,
+      "daily_volume_10k_bbl": 59,
+      "implied_total_10k_bbl": 236.0
+    },
+    {
+      "month": "5月",
+      "rate": 0.60,
+      "daily_volume_10k_bbl": 140,
+      "implied_total_10k_bbl": 233.3
+    },
+    {
+      "month": "6月",
+      "rate": 0.70,
+      "daily_volume_10k_bbl": 165,
+      "implied_total_10k_bbl": 235.7
+    }
+  ]
+}

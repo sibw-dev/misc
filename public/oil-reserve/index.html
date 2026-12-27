@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>石油備蓄の現況 — SIBW Misc</title>
+  <meta name="description" content="資源エネルギー庁「石油備蓄の状況（推計値の速報）」に基づく、国家備蓄・民間備蓄・産油国共同備蓄の日次推移、IEA基準推計、枯渇予測日、調達率、放出イベントの可視化ダッシュボード。">
+  <meta name="theme-color" content="#0B192C">
+  <link rel="canonical" href="https://misc.sibw.dev/oil-reserve/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <meta property="og:title" content="石油備蓄の現況 — SIBW Misc">
+  <meta property="og:description" content="資源エネルギー庁の日次速報に基づく日本の石油備蓄推移・IEA基準推計・放出イベント・代替調達率のダッシュボード。">
+  <meta property="og:url" content="https://misc.sibw.dev/oil-reserve/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SIBW Misc">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="石油備蓄の現況 — SIBW Misc">
+  <meta name="twitter:description" content="資源エネルギー庁の日次速報に基づく日本の石油備蓄推移・IEA基準推計・放出イベント・代替調達率のダッシュボード。">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SIBW Misc</span>
+        <span class="brand-sub">/oil-reserve/</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#charts">推移グラフ</a>
+        <a href="#events">放出・代替</a>
+        <a href="#daily-table">日次データ</a>
+        <a href="https://sibw.dev/">sibw.dev</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero hero--compact" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">
+        <span class="eyebrow-bar" aria-hidden="true"></span>
+        <span>OIL RESERVE DASHBOARD</span>
+      </p>
+      <h1 id="hero-title" class="hero-title">石油備蓄の現況</h1>
+      <p class="hero-lead">資源エネルギー庁が公表する「石油備蓄の状況（推計値の速報）」PDF から日次の備蓄日数を自動抽出し、IEA 基準推計・枯渇予測日・備蓄放出・代替調達率とあわせて可視化しています。</p>
+      <div class="meta-strip" id="meta-strip">
+        <span>データ読み込み中...</span>
+      </div>
+    </section>
+
+    <div id="error-container" hidden class="section">
+      <div class="error-box" id="error-message">データの読み込みに失敗しました。</div>
+    </div>
+
+    <div id="dashboard-content">
+      <section class="section" aria-labelledby="kpi-heading">
+        <div class="section-header">
+          <h2 id="kpi-heading" class="section-title">LATEST SNAPSHOT</h2>
+          <div class="section-divider" aria-hidden="true"></div>
+        </div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+      </section>
+
+      <section id="charts" class="section" aria-labelledby="charts-heading">
+        <div class="section-header">
+          <h2 id="charts-heading" class="section-title">TIME SERIES</h2>
+          <div class="section-divider" aria-hidden="true"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">備蓄日数の推移（国家基準 / IEA 基準推計）</h3>
+            <div class="btn-group" role="group" aria-label="表示期間の切替">
+              <button type="button" class="btn" data-range="30">30日</button>
+              <button type="button" class="btn" data-range="90">90日</button>
+              <button type="button" class="btn btn--active" data-range="all">全期間</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="reserve-chart" aria-label="石油備蓄日数の推移グラフ" role="img"></canvas>
+          </div>
+          <p class="panel-note">※ 合計(国家基準) = 国家備蓄 + 民間備蓄 + 産油国共同備蓄（PDF の合計欄は四捨五入により ±1 日の差異が生じる場合あり）。IEA 基準推計は 2026年1月末の国家/IEA 比率（<span id="iea-ratio-label">1.1810</span>）で算出。</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">調達率の推移（2026/03/14 放出以降）</h3>
+          </div>
+          <div class="chart-box chart-box--sm">
+            <canvas id="procurement-chart" aria-label="累積調達率および当月調達率の推移グラフ" role="img"></canvas>
+          </div>
+          <p class="panel-note">※ 累積調達率 = 延長日数 ÷ 経過日数（基準日: 2026/03/14・合計 242 日）。当月調達率 = 前月末時点からの備蓄枯渇予定日の延長日数 ÷ 経過日数。100% 以上は消費量を上回る調達を示します。</p>
+        </div>
+      </section>
+
+      <section id="events" class="section" aria-labelledby="events-heading">
+        <div class="section-header">
+          <h2 id="events-heading" class="section-title">RELEASES &amp; ALTERNATIVE PROCUREMENT</h2>
+          <div class="section-divider" aria-hidden="true"></div>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">国家備蓄の放出イベント</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>回</th>
+                    <th>放出日</th>
+                    <th>発表日</th>
+                    <th>放出量</th>
+                    <th>期間</th>
+                    <th>1日消費量</th>
+                    <th>放出金額</th>
+                    <th>1億円あたり</th>
+                    <th>1kl単価</th>
+                  </tr>
+                </thead>
+                <tbody id="releases-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">代替調達（2026年）</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>月</th>
+                    <th>代替調達率</th>
+                    <th>日量（万バレル）</th>
+                    <th>逆算総量（万バレル）</th>
+                  </tr>
+                </thead>
+                <tbody id="alt-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+          <div class="panel-header">
+            <h3 class="panel-title">確定値ベンチマーク（国家基準 / IEA 基準・備蓄量）</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>時点日</th>
+                  <th>公表日</th>
+                  <th>国家</th>
+                  <th>民間</th>
+                  <th>共同</th>
+                  <th>合計(国家)</th>
+                  <th>IEA合計</th>
+                  <th>国家/IEA比</th>
+                  <th>備蓄量(万kl)</th>
+                </tr>
+              </thead>
+              <tbody id="benchmarks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="daily-table" class="section" aria-labelledby="table-heading">
+        <div class="section-header">
+          <h2 id="table-heading" class="section-title">DAILY DATA</h2>
+          <div class="section-divider" aria-hidden="true"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">日次データ一覧（<span id="row-count">0</span> 件）</h3>
+            <div class="table-controls">
+              <input id="search-input" class="input" type="search" placeholder="日付で絞り込み (例: 2026-12)" aria-label="日付で絞り込み">
+              <a class="btn" href="./daily.csv" download="oil-reserve-daily.csv">CSV ダウンロード</a>
+              <a class="btn" href="./data.json" target="_blank" rel="noopener noreferrer">JSON</a>
+            </div>
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="date">時点日</th>
+                  <th data-sort="published_date">公表日</th>
+                  <th data-sort="national">国家</th>
+                  <th data-sort="private">民間</th>
+                  <th data-sort="joint">共同</th>
+                  <th data-sort="total">合計(国家)</th>
+                  <th data-sort="iea_est_int">IEA推計</th>
+                  <th data-sort="obligation_days">義務日数</th>
+                  <th data-sort="depletion_iea">枯渇予測(IEA)</th>
+                  <th data-sort="depletion_national">枯渇予測(国家)</th>
+                  <th data-sort="elapsed_days">経過日</th>
+                  <th data-sort="extended_days">延長日</th>
+                  <th data-sort="procurement_rate">累積調達率</th>
+                  <th data-sort="monthly_procurement_rate">当月調達率</th>
+                </tr>
+              </thead>
+              <tbody id="daily-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="出典・注意事項">
+        <div class="notice">
+          <strong>出典・注意事項</strong>
+          <ul>
+            <li>一次データ: <a href="https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl001/pdf-oil-res/oil_daily.pdf" target="_blank" rel="noopener noreferrer">経済産業省 資源エネルギー庁「石油備蓄の状況（推計値の速報）」<span class="sr-only">（新しいタブで開く）</span></a>（PDF を毎日自動取得・解析して更新）</li>
+            <li>本データの数値は備蓄法ベースでの実績推計値（速報）であり、確報時の値と一定の差異が生じる場合があります。</li>
+            <li>枯渇予測日は「時点日 + 当該備蓄日数」による単純推計であり、新規調達・消費変動を考慮しない参考値です。</li>
+            <li>Google スプレッドシート連携用 CSV: <code>=IMPORTDATA("https://misc.sibw.dev/oil-reserve/daily.csv")</code></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a class="footer-link" href="/">SIBW Misc</a>
+        <a class="footer-link" href="https://sibw.dev/">SIBW ポータル</a>
+        <a class="footer-link" href="https://github.com/sibw-dev/misc" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only">（新しいタブで開く）</span></a>
+      </div>
+      <div class="footer-meta">
+        <span>&copy; SIBW</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../vendor/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
