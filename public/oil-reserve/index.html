@@ -34,7 +34,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#charts">推移グラフ</a>
-        <a href="#events">放出・代替</a>
+        <a href="#events">備蓄放出</a>
         <a href="#daily-table">日次データ</a>
         <a href="https://sibw.dev/">sibw.dev</a>
       </nav>
@@ -90,86 +90,41 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">調達率の推移（2026/03/14 放出以降）</h3>
+            <h3 class="panel-title">代替調達率の推移（月次・累積）</h3>
           </div>
           <div class="chart-box chart-box--sm">
-            <canvas id="procurement-chart" aria-label="累積調達率および当月調達率の推移グラフ" role="img"></canvas>
+            <canvas id="procurement-chart" aria-label="代替調達率の推移グラフ（月次調達率・累積調達率・公表代替調達率）" role="img"></canvas>
           </div>
-          <p class="panel-note">※ 累積調達率 = 延長日数 ÷ 経過日数（基準日: 2026/03/14・合計 242 日）。当月調達率 = 前月末時点からの備蓄枯渇予定日の延長日数 ÷ 経過日数。100% 以上は消費量を上回る調達を示します。</p>
+          <p class="panel-note">※ <strong>月次調達率</strong> = 各月末（最新月は最新時点）の前月末比での枯渇予定日延長日数 ÷ 経過日数。<strong>累積調達率</strong> = 基準日（2026/03/14・合計 242 日）からの延長日数 ÷ 経過日数。<strong>公表代替調達率</strong> = 2026年 4月 25.0%（日量 59 万バレル）・5月 60.0%（140 万バレル）・6月 70.0%（165 万バレル）。100% 以上は消費量を上回る調達を示します。</p>
         </div>
       </section>
 
       <section id="events" class="section" aria-labelledby="events-heading">
         <div class="section-header">
-          <h2 id="events-heading" class="section-title">RELEASES &amp; ALTERNATIVE PROCUREMENT</h2>
+          <h2 id="events-heading" class="section-title">STRATEGIC RELEASES</h2>
           <div class="section-divider" aria-hidden="true"></div>
         </div>
 
-        <div class="split-grid">
-          <div class="panel">
-            <div class="panel-header">
-              <h3 class="panel-title">国家備蓄の放出イベント</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>回</th>
-                    <th>放出日</th>
-                    <th>発表日</th>
-                    <th>放出量</th>
-                    <th>期間</th>
-                    <th>1日消費量</th>
-                    <th>放出金額</th>
-                    <th>1億円あたり</th>
-                    <th>1kl単価</th>
-                  </tr>
-                </thead>
-                <tbody id="releases-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h3 class="panel-title">代替調達（2026年）</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>月</th>
-                    <th>代替調達率</th>
-                    <th>日量（万バレル）</th>
-                    <th>逆算総量（万バレル）</th>
-                  </tr>
-                </thead>
-                <tbody id="alt-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top: 20px;">
+        <div class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">確定値ベンチマーク（国家基準 / IEA 基準・備蓄量）</h3>
+            <h3 class="panel-title">国家備蓄の放出イベント</h3>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>時点日</th>
-                  <th>公表日</th>
-                  <th>国家</th>
-                  <th>民間</th>
-                  <th>共同</th>
-                  <th>合計(国家)</th>
-                  <th>IEA合計</th>
-                  <th>国家/IEA比</th>
-                  <th>備蓄量(万kl)</th>
+                  <th>回</th>
+                  <th>放出日</th>
+                  <th>発表日</th>
+                  <th>放出量</th>
+                  <th>期間</th>
+                  <th>1日消費量</th>
+                  <th>放出金額</th>
+                  <th>1億円あたり</th>
+                  <th>1kl単価</th>
                 </tr>
               </thead>
-              <tbody id="benchmarks-tbody"></tbody>
+              <tbody id="releases-tbody"></tbody>
             </table>
           </div>
         </div>

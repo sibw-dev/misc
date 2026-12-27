@@ -68,7 +68,7 @@
     const items = [
       { label: "合計（国家基準）", value: latest.total, unit: "日", sub: diff("total"), accent: true },
       { label: "IEA 基準推計", value: latest.iea_est_int, unit: "日", sub: `${latest.iea_est.toFixed(1)} 日 (${diff("iea_est_int")})`, accent: true },
-      { label: "備蓄が無くなる日（IEA）", value: fmtDate(latest.depletion_iea), unit: "", sub: `国家基準: ${fmtDate(latest.depletion_national)}`, small: true },
+      { label: "今日から原油輸入が途絶えた場合に備蓄が無くなる日（IEA基準）", value: fmtDate(latest.depletion_iea), unit: "", sub: `国家基準: ${fmtDate(latest.depletion_national)}`, small: true },
       { label: "累積調達率 / 当月調達率", value: fmtPct(latest.procurement_rate, 1), unit: "", sub: `当月: ${fmtPct(latest.monthly_procurement_rate, 1)}`, small: true },
       { label: "国家備蓄", value: latest.national, unit: "日", sub: diff("national") },
       { label: "民間備蓄", value: latest.private, unit: "日", sub: `${diff("private")} / 義務 ${latest.obligation_days} 日` },
@@ -152,46 +152,99 @@
   }
 
   function renderProcurementChart(data) {
-    const rows = data.daily.filter((r) => r.procurement_rate !== null);
-    const labels = rows.map((r) => r.date.slice(5).replace("-", "/"));
-    const ctx = document.getElementById("procurement-chart").getContext("2d");
+    const monthlyMap = new Map();
+    for (const row of data.daily) {
+      if (row.monthly_procurement_rate === null) continue;
+      const ym = row.date.slice(0, 7);
+      monthlyMap.set(ym, row);
+    }
 
+    const monthlyRows = Array.from(monthlyMap.entries());
+    const altByYm = new Map();
+    for (const a of data.alt_procurement || []) {
+      const m = String(a.month).match(/(\d+)/);
+      if (m) {
+        altByYm.set(`2026-${m[1].padStart(2, "0")}`, a);
+      }
+    }
+
+    const lastDate = data.latest ? data.latest.date : null;
+    const labels = monthlyRows.map(([ym, r]) => {
+      const base = ym.replace("-", "/");
+      if (lastDate && r.date === lastDate && r.date.slice(8, 10) !== "31") {
+        return `${base} (〜${r.date.slice(5).replace("-", "/")})`;
+      }
+      return base;
+    });
+
+    const ctx = document.getElementById("procurement-chart").getContext("2d");
     const opts = baseChartOptions("%");
     opts.scales.y.suggestedMin = 0;
     opts.scales.y.suggestedMax = 150;
     opts.plugins.tooltip.callbacks = {
-      label: (c) => `${c.dataset.label}: ${c.parsed.y === null ? "—" : c.parsed.y.toFixed(1) + "%"}`,
+      label: (c) => {
+        if (c.parsed.y === null || c.parsed.y === undefined) return `${c.dataset.label}: —`;
+        if (c.dataset.label === "公表代替調達率（4〜6月）") {
+          const ym = monthlyRows[c.dataIndex]?.[0];
+          const alt = ym ? altByYm.get(ym) : null;
+          if (alt) {
+            return `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%（日量 ${alt.daily_volume_10k_bbl} 万バレル）`;
+          }
+        }
+        return `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`;
+      },
     };
 
     if (procurementChart) procurementChart.destroy();
     procurementChart = new Chart(ctx, {
-      type: "line",
       data: {
         labels,
         datasets: [
           {
-            label: "累積調達率",
-            data: rows.map((r) => (r.procurement_rate === null ? null : +(r.procurement_rate * 100).toFixed(2))),
-            borderColor: COLORS.national,
-            borderWidth: 2,
-            pointRadius: 0,
-            tension: 0.1,
-          },
-          {
-            label: "当月調達率",
-            data: rows.map((r) => (r.monthly_procurement_rate === null ? null : +(r.monthly_procurement_rate * 100).toFixed(2))),
+            type: "bar",
+            label: "月次調達率",
+            data: monthlyRows.map(([, r]) => +(r.monthly_procurement_rate * 100).toFixed(2)),
+            backgroundColor: "rgba(52, 211, 153, 0.45)",
             borderColor: COLORS.monthly,
             borderWidth: 1.5,
-            pointRadius: 0,
-            tension: 0.1,
+            order: 3,
           },
           {
+            type: "line",
+            label: "累積調達率",
+            data: monthlyRows.map(([, r]) => (r.procurement_rate === null ? null : +(r.procurement_rate * 100).toFixed(2))),
+            borderColor: COLORS.national,
+            backgroundColor: COLORS.national,
+            borderWidth: 2.25,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.15,
+            order: 2,
+          },
+          {
+            type: "line",
+            label: "公表代替調達率（4〜6月）",
+            data: monthlyRows.map(([ym]) => {
+              const alt = altByYm.get(ym);
+              return alt ? +(alt.rate * 100).toFixed(1) : null;
+            }),
+            borderColor: COLORS.iea,
+            backgroundColor: COLORS.iea,
+            borderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            spanGaps: false,
+            order: 1,
+          },
+          {
+            type: "line",
             label: "100% 目安",
-            data: rows.map(() => 100),
+            data: monthlyRows.map(() => 100),
             borderColor: COLORS.obligation,
             borderDash: [5, 4],
             borderWidth: 1.25,
             pointRadius: 0,
+            order: 0,
           },
         ],
       },
@@ -222,37 +275,6 @@
             <td>${fmtInt(r.yen_per_kl)} 円</td>
           </tr>`;
       })
-      .join("");
-
-    const altBody = document.getElementById("alt-tbody");
-    altBody.innerHTML = data.alt_procurement
-      .map(
-        (a) => `
-        <tr>
-          <td>${escapeHtml(a.month)}</td>
-          <td>${(a.rate * 100).toFixed(1)}%</td>
-          <td>${fmtInt(a.daily_volume_10k_bbl)}</td>
-          <td>${a.implied_total_10k_bbl.toFixed(1)}</td>
-        </tr>`
-      )
-      .join("");
-
-    const bmBody = document.getElementById("benchmarks-tbody");
-    bmBody.innerHTML = data.benchmarks
-      .map(
-        (b) => `
-        <tr>
-          <td>${fmtDate(b.date)}</td>
-          <td>${fmtDate(b.published_date)}</td>
-          <td>${b.national}</td>
-          <td>${b.private}</td>
-          <td>${b.joint}</td>
-          <td>${b.total}</td>
-          <td>${b.iea_total}</td>
-          <td>${(b.ratio_total * 100).toFixed(2)}%</td>
-          <td>${b.vol_total_10k_kl ? fmtInt(b.vol_total_10k_kl) : "—"}</td>
-        </tr>`
-      )
       .join("");
   }
 
